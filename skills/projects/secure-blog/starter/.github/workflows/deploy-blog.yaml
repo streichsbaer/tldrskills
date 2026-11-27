@@ -1,0 +1,81 @@
+name: Deploy Blog
+
+# Pull requests build the site; pushes to main build it and publish it to the Cloudflare Worker.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Newer pull request builds replace older ones; a deploy is never cut off mid-way.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      # Actions are pinned to commits; Dependabot proposes updates after a 7-day cooldown.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install --require-hashes --no-deps -r requirements.txt
+      # The deploy script, against a local fake of the Cloudflare API: no network, no token.
+      - name: Deploy script checks
+        run: python3 -I scripts/test_deploy_worker.py
+      - run: zensical build --strict --clean
+      # The CSP forbids inline scripts (docs/_headers); one in the build would break the page.
+      - name: No inline scripts in the published site
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+          bad = []
+          for page in pathlib.Path("site").rglob("*.html"):
+              for attrs in re.findall(r"<script([^>]*)>", page.read_text()):
+                  if "src=" not in attrs and "application/json" not in attrs:
+                      bad.append(str(page))
+          if bad:
+              sys.exit("Inline scripts (blocked by the CSP):\n" + "\n".join(sorted(set(bad))))
+          PY
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site
+          include-hidden-files: false
+          retention-days: 7
+
+  # Only this job uses the Cloudflare token, and only on main. It's a repository secret:
+  # on GitHub Free, a private repository can't use environment secrets or branch rules.
+  # Pull requests never run this job. It installs nothing: the deploy script uses only
+  # Python's standard library and the runner's own Python.
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            wrangler.jsonc
+            scripts/deploy_worker.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site
+      # -I: isolated mode, so nothing in the working directory or environment changes what Python loads.
+      - run: python3 -I scripts/deploy_worker.py
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

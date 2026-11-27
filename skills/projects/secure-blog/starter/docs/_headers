@@ -1,0 +1,10 @@
+# Security headers for every page ("/*"), sent by the Cloudflare Worker.
+# HSTS is set in Cloudflare for the whole domain (SSL/TLS > Edge Certificates).
+# No inline scripts: overrides/ moves the theme's into files, and the build fails if one comes back.
+# 'unsafe-inline' stays for styles only: the theme sets a few style attributes.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Frame-Options: DENY

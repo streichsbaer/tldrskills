@@ -1,0 +1,4 @@
+__pycache__/
+.DS_Store
+# Dry-run records name real domains and accounts: keep them out of the shared skill set.
+notes/

@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Proposes updates to the pinned GitHub Actions, never newer than 7 days.
+  # Merge one only for a reason: a fix or feature you need, or a security issue that applies.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

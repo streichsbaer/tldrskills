@@ -1,0 +1,19 @@
+// The site is a Cloudflare Worker with static files only: no Worker code runs,
+// and requests for static files are free on the Workers free plan.
+// scripts/deploy_worker.py reads this file. Replace every value marked CHANGE.
+{
+  "name": "my-blog",                       // CHANGE: the Worker's name in Cloudflare
+  "account_id": "CHANGE-ME",               // CHANGE: Cloudflare dashboard > Workers & Pages > Account ID
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site",
+    // Unknown paths get site/404.html with a 404 status.
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  // Used only by `wrangler deploy` (stage 3), which creates the Worker and attaches the domain.
+  // deploy_worker.py leaves these settings alone.
+  "routes": [{ "pattern": "example.com", "custom_domain": true }],  // CHANGE: the domain
+  "workers_dev": false,                    // no second address on workers.dev
+  "preview_urls": false
+}

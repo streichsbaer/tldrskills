@@ -1,0 +1,5 @@
+{#- The theme writes its analytics code inline; this loads it from a file instead (see docs/_headers).
+    Only rendered when mkdocs.yml sets extra.analytics. Google Analytics only. -#}
+{% if config.extra.analytics and config.extra.analytics.provider == "google" %}
+  <script src="{{ 'assets/javascripts/analytics.js' | url }}" data-property="{{ config.extra.analytics.property }}"></script>
+{% endif %}

@@ -1,0 +1,3 @@
+# The one package the build needs. requirements.txt pins it, and the ten packages it brings,
+# to exact versions with hashes. Re-pin with `make lock`, and only for a reason.
+zensical
