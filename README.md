@@ -24,6 +24,12 @@ Skills for coding agents, free to use. Browse them, and copy the prompt for each
 |---|---|
 | [setup-tools](skills/shared/setup-tools/SKILL.md) | Looks at which command-line tools are installed and how, and proposes the simplest way to add the missing ones. |
 
+**Agent tools**: for people who run several coding agents. Each sets up a tool that has its own repository and its own skill: the tool on your PATH, and its skill in every coding agent on the machine, each step on your yes.
+
+| Skill | What it does |
+|---|---|
+| [agentwire-setup](skills/tools/agentwire-setup/SKILL.md) | Sets up [AgentWire](https://github.com/streichsbaer/agentwire), so your agents can list, read and message each other's sessions, and write you daily, weekly or custom reports of what you worked on, across Claude Code, Codex, Pi and Antigravity, on this machine or another one over SSH. |
+
 Skills call each other by name: `secure-blog` uses `setup-tools`, `github` and `cloudflare`, and the provider skill for the domain's registrar if there is one. Install them together.
 
 ## Use it without installing
@@ -32,7 +38,7 @@ Point your coding agent at this folder, from the folder you want to work in:
 
 > Read README.md in /path/to/tldrskills and use its skills to set up a secure blog for example.com.
 
-**For agents reading this:** each skill is a folder with a `SKILL.md`, under `skills/projects/`, `skills/providers/` or `skills/shared/`. When a skill names another skill, such as the `github` skill, read `skills/*/github/SKILL.md` in this folder and follow it there. Paths inside a skill, such as `scripts/` or `stages/`, are relative to that skill's folder. Start with the project skill that fits the request.
+**For agents reading this:** each skill is a folder with a `SKILL.md`, under `skills/projects/`, `skills/providers/`, `skills/shared/` or `skills/tools/`. When a skill names another skill, such as the `github` skill, read `skills/*/github/SKILL.md` in this folder and follow it there. Paths inside a skill, such as `scripts/` or `stages/`, are relative to that skill's folder. Start with the project skill that fits the request.
 
 ## Install
 

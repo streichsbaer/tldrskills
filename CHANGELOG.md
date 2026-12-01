@@ -2,6 +2,10 @@
 
 What changed in the skills, newest first. Each entry names the skills it touches, so you can tell whether an update matters to you.
 
+## 2026-12-02
+
+- **agentwire-setup**: new, in a new Agent tools group. Sets up AgentWire 0.3.1: the release, `agentwire` on the PATH and its skill in every coding agent on the machine, each on your yes. Then hands over to AgentWire's own skill.
+
 ## 2026-11-27
 
 First public version.
