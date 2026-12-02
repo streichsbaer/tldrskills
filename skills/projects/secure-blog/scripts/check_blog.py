@@ -7,7 +7,8 @@ Usage:
   python3 -I check_blog.py --domain example.com [--repo PATH] [--github OWNER/NAME]
 
   --domain  checks DNS (over HTTPS, through Cloudflare's public resolver), the domain's registration
-            (public RDAP data, through rdap.org) and the live site.
+            (public RDAP data, through rdap.org) and the live site, which it reaches at the addresses
+            public DNS gives: this machine's DNS can lag behind a nameserver move.
   --repo    checks the local repository: workflows, pins and hashes.
   --github  checks the repository's settings on GitHub; taken from --repo's remote if left out.
             Skipped, never passed, when `gh` isn't installed or logged in.
@@ -23,10 +24,12 @@ import argparse
 import datetime
 import fnmatch
 import html.parser
+import ipaddress
 import json
 import pathlib
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import urllib.error
@@ -153,6 +156,60 @@ def check_registration(domain):
 
 
 # ---------- The live site ----------
+
+LOCAL_GETADDRINFO = socket.getaddrinfo
+
+
+def public_addresses(name):
+    """The IPv4 then IPv6 addresses public DNS gives for a name, following CNAMEs."""
+    found = []
+    for rtype, code in (("A", 1), ("AAAA", 28)):
+        url = "https://cloudflare-dns.com/dns-query?" + urllib.parse.urlencode({"name": name, "type": rtype})
+        request = urllib.request.Request(url, headers={"accept": "application/dns-json"})
+        with urllib.request.urlopen(request, timeout=15) as response:
+            answers = json.load(response).get("Answer", [])
+        for answer in answers:
+            if answer.get("type") == code:
+                try:
+                    found.append(str(ipaddress.ip_address(answer["data"])))
+                except ValueError:
+                    pass
+    return found
+
+
+def use_public_dns(names):
+    """Connect to these names at the addresses public DNS gives. TLS still checks each name's certificate."""
+    public = {}
+    for name in names:
+        try:
+            addresses = public_addresses(name)
+        except (urllib.error.URLError, TimeoutError, ValueError):
+            continue
+        if not addresses:
+            continue
+        public[name] = addresses
+        try:
+            local = {info[4][0] for info in LOCAL_GETADDRINFO(name, 443, proto=socket.IPPROTO_TCP)}
+        except socket.gaierror:
+            local = set()
+        if not local & set(addresses):
+            report("WARN", "site", f"this machine's DNS for {name}",
+                   f"{', '.join(sorted(local)) or 'no answer'}, not {', '.join(addresses)}; "
+                   "checked at the public addresses. It catches up on its own, usually within a day")
+
+    def getaddrinfo(host, port, *args, **kwargs):
+        if host in public:
+            results = []
+            for address in public[host]:
+                try:
+                    results += LOCAL_GETADDRINFO(address, port, *args, **kwargs)
+                except socket.gaierror:
+                    pass
+            if results:
+                return results
+        return LOCAL_GETADDRINFO(host, port, *args, **kwargs)
+
+    socket.getaddrinfo = getaddrinfo
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
@@ -510,6 +567,8 @@ def main():
         else:
             check_dns(domain.removeprefix("www."))
             check_registration(domain.removeprefix("www."))
+            apex = domain.removeprefix("www.")
+            use_public_dns([apex, "www." + apex])
             check_site(domain, agreed)
     if args.repo:
         check_repo(args.repo.resolve())

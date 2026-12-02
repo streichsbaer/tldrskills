@@ -1,6 +1,6 @@
 # tldrskills
 
-Skills for coding agents, free to use. Browse them, and copy the prompt for each, at [tldrskills.com](https://tldrskills.com/).
+Skills for coding agents. Browse them, and copy the prompt for each, at [tldrskills.com](https://tldrskills.com/).
 
 ## The skills
 

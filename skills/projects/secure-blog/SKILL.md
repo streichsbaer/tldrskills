@@ -19,7 +19,7 @@ Work in **stages**. Each stage has steps you do, **human steps** only the person
 
 ## Before you start
 
-1. Use the `setup-tools` skill for git, python3 and make, and the `github` skill to connect `gh`. They come with this skill set; if one is missing, ask the person to add it. Once the answers below say which providers you'll use, connect their MCP servers before stage 1 (`setup-tools`), since some agents need a new session to see one.
+1. Use the `setup-tools` skill for git, python3 3.12 or newer (the starter needs it) and make, and the `github` skill to connect `gh`. They come with this skill set; if one is missing, ask the person to add it. Once the answers below say which providers you'll use, connect their MCP servers before stage 1 (`setup-tools`), since some agents need a new session to see one.
 2. Find out, and confirm back in one short list:
    1. The domain, and whether they own it yet. If they own it, look up the registrar in the public record: `curl -sL -H 'accept: application/rdap+json' https://rdap.org/domain/DOMAIN`, the entity with the role `registrar` (some endings have no public record; then ask). If they don't, they buy it at a registrar of their choice: its skill, such as `namecheap`, can help.
    2. The address readers use: the bare domain (`example.com`) or `www.example.com`. Recommend the bare domain; the other name redirects to it either way. For a site being moved, say which one it uses today.

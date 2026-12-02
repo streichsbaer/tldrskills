@@ -17,7 +17,7 @@ An existing DMARC record may send reports somewhere (`rua=`, `ruf=`). Each addre
 
 **Certificate authorities**: the `cloudflare` skill's CAA record, `letsencrypt.org`.
 
-**DNSSEC**: turned on at Cloudflare, then the DS record at the registrar. Ask before the DS record: a wrong value takes the domain offline.
+**DNSSEC**: turned on at Cloudflare, then the DS record at the registrar. Ask before the DS record: a wrong value takes the domain offline. At Namecheap, go straight to the dashboard step in the `namecheap` skill: its MCP server has no DNSSEC tool.
 
 **HTTPS**:
 

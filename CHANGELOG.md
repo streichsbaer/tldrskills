@@ -5,6 +5,7 @@ What changed in the skills, newest first. Each entry names the skills it touches
 ## 2026-12-02
 
 - **agentwire-setup**: new, in a new Agent tools group. Sets up AgentWire 0.3.1: the release, `agentwire` on the PATH and its skill in every coding agent on the machine, each on your yes. Then hands over to AgentWire's own skill.
+- **secure-blog**: the starter stops with a clear message when Python is older than 3.12. `check_blog.py` reaches the site at the addresses public DNS gives, and warns when this machine's DNS lags behind. Stage 5 sends Namecheap's DS record straight to the dashboard step.
 
 ## 2026-11-27
 
